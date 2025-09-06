@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(s){s.dataset.zone='9831494',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Ad Reward System</title>
+  <script src='//jagnaimsee.net/vignette.min.js' data-zone='9831494' data-sdk='show_9831494'></script>
+  <!-- আপনার CSS একই থাকবে -->
+  <style>
+    /* এখানে আপনার আগের CSS থাকবে (আমি ছোট করার জন্য কাটলাম) */
+  </style>
+</head>
+<body>
+    <!-- বাকি HTML সব আগের মতো থাকবে -->
+
+    <script>
+        // Constants
+        const POINTS_PER_AD = 0.50;
+        const ADS_FOR_BONUS = 10;
+        
+        // State variables
+        let watchedAdsCount = 0;
+        let earnedPoints = 0;
+        let autoAdInterval;
+        let userId = null;
+        
+        // DOM Elements
+        const watchedAdsEl = document.getElementById('watched-ads');
+        const earnedPointsEl = document.getElementById('earned-points');
+        const adsProgressEl = document.getElementById('ads-progress');
+        const progressFillEl = document.getElementById('progress-fill');
+        const adNotificationEl = document.getElementById('ad-notification');
+        
+        // Initialize the app
+        function initApp() {
+            if (localStorage.getItem('watchedAdsCount')) {
+                watchedAdsCount = parseInt(localStorage.getItem('watchedAdsCount'));
+                earnedPoints = parseFloat(localStorage.getItem('earnedPoints'));
+            }
+            
+            if (!localStorage.getItem('userId')) {
+                const newUserId = 'USR-' + Math.floor(10000 + Math.random() * 90000);
+                localStorage.setItem('userId', newUserId);
+            }
+            
+            userId = localStorage.getItem('userId');
+            document.getElementById('user-id').textContent = `#${userId}`;
+            document.getElementById('user-name').textContent = `User${Math.floor(1000 + Math.random() * 9000)}`;
+            
+            updateUI();
+        }
+        
+        // Update UI elements
+        function updateUI() {
+            watchedAdsEl.textContent = watchedAdsCount;
+            earnedPointsEl.textContent = earnedPoints.toFixed(2);
+            
+            const progress = (watchedAdsCount % ADS_FOR_BONUS) / ADS_FOR_BONUS * 100;
+            adsProgressEl.textContent = `${Math.round(progress)}%`;
+            progressFillEl.style.width = `${progress}%`;
+            
+            earnedPointsEl.classList.remove('pulse');
+            void earnedPointsEl.offsetWidth;
+            earnedPointsEl.classList.add('pulse');
+        }
+        
+        // Watch ad function using Monetag
+        function watchAd() {
+            showAdNotification("Loading ad... Please wait");
+            
+            if (typeof show_9831494 === 'function') {
+                show_9831494().then(() => {
+                    watchedAdsCount++;
+                    earnedPoints += POINTS_PER_AD;
+                    
+                    if (watchedAdsCount % ADS_FOR_BONUS === 0) {
+                        earnedPoints += 1.00;
+                    }
+                    
+                    localStorage.setItem('watchedAdsCount', watchedAdsCount);
+                    localStorage.setItem('earnedPoints', earnedPoints);
+                    
+                    updateUI();
+                    showAdNotification("Ad completed! +0.50 points added to your account");
+                }).catch(error => {
+                    console.error("Ad error:", error);
+                    showAdNotification("Failed to show ad. Please try again.");
+                });
+            } else {
+                setTimeout(() => {
+                    watchedAdsCount++;
+                    earnedPoints += POINTS_PER_AD;
+                    
+                    if (watchedAdsCount % ADS_FOR_BONUS === 0) {
+                        earnedPoints += 1.00;
+                    }
+                    
+                    localStorage.setItem('watchedAdsCount', watchedAdsCount);
+                    localStorage.setItem('earnedPoints', earnedPoints);
+                    
+                    updateUI();
+                    showAdNotification("Ad completed! +0.50 points added to your account");
+                }, 2000);
+            }
+        }
+        
+        function startAutoAds() {
+            autoAdInterval = setInterval(watchAd, 30000);
+            document.getElementById('auto-ad-btn').textContent = "Auto Ads Running...";
+            showAdNotification("Auto ads started. Ads will play every 30 seconds.");
+        }
+        
+        function stopAutoAds() {
+            clearInterval(autoAdInterval);
+            document.getElementById('auto-ad-btn').textContent = "Auto Show Ads";
+            showAdNotification("Auto ads stopped.");
+        }
+        
+        function showAdNotification(message) {
+            adNotificationEl.textContent = message;
+            adNotificationEl.style.display = 'block';
+            setTimeout(() => {
+                adNotificationEl.style.display = 'none';
+            }, 3000);
+        }
+        
+        window.onload = initApp;
+    </script>
+</body>
+</html>
